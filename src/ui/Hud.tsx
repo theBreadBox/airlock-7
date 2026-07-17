@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PUZZLES } from '../game/puzzles'
-import { selectHasFuse, useGame } from '../game/store'
+import { selectHasFuse, selectLevel, useGame } from '../game/store'
+import type { PuzzleId } from '../game/types'
 import { formatElapsed } from './format'
 import { HintButton } from './HintButton'
 
@@ -21,22 +22,11 @@ export function Hud() {
 function Objective() {
   const solved = useGame((s) => s.solved)
   const hasFuse = useGame(selectHasFuse)
-
-  const text = !solved.keypad
-    ? 'Emergency power only. The supply locker is sealed — four stamped plates (I–IV) hold its code.'
-    : !solved.fuse
-      ? hasFuse
-        ? 'Seat the 30A fuse — the cabinet with the hanging cables.'
-        : 'The locker is open. Take the spare fuse.'
-      : !solved.dials
-        ? 'Power restored. Align the valve dials to the etched reference plate.'
-        : !solved.sequence
-          ? 'Enter the override sequence at the panel beside the airlock.'
-          : 'Airlock releasing…'
+  const level = useGame(selectLevel)
 
   return (
     <div className="hud-objective">
-      <span className="hud-label">OBJECTIVE</span> {text}
+      <span className="hud-label">{level.deck}</span> {level.objective(solved, hasFuse)}
     </div>
   )
 }
@@ -79,8 +69,8 @@ function Inventory() {
 function BackButton() {
   const focus = useGame((s) => s.focus)
   const setFocus = useGame((s) => s.setFocus)
-  if (!focus || focus === 'door') return null // door focus is the win cinematic
-  const label = focus === 'wiring' ? 'Wiring diagram' : PUZZLES[focus].label
+  if (!focus || focus === 'door') return null // door focus is the end-of-level cinematic
+  const label = focus === 'wiring' ? 'Wiring diagram' : (PUZZLES[focus as PuzzleId]?.label ?? focus)
   return (
     <button className="hud-back" onClick={() => setFocus(null)}>
       ← BACK <span className="hud-dim">· {label} · ESC</span>

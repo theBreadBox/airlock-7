@@ -1,21 +1,22 @@
 import { useEffect } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { sfx } from './game/audio'
-import { selectAllSolved, useGame } from './game/store'
+import { selectLevelComplete, useGame } from './game/store'
 import { Scene } from './scene/Scene'
 import { Hud } from './ui/Hud'
 import { IntroScreen } from './ui/IntroScreen'
+import { TransitionScreen } from './ui/TransitionScreen'
 import { WinScreen } from './ui/WinScreen'
 
-/** Camera swing + door-slide time before the win overlay appears. */
-const WIN_DELAY_MS = 3400
+/** Camera swing + door-slide time before the transition card / win overlay. */
+const LEVEL_END_DELAY_MS = 3400
 
 export default function App() {
   const phase = useGame((s) => s.phase)
   const runId = useGame((s) => s.runId)
-  const allSolved = useGame(selectAllSolved)
+  const levelComplete = useGame(selectLevelComplete)
 
-  // ESC steps back out of a focused station.
+  // ESC steps back out of a focused station (never out of the door cinematic).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const { focus, setFocus } = useGame.getState()
@@ -25,15 +26,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  // All four solved → camera turns to the airlock, hiss, door slides (Room.tsx),
-  // then the win screen.
+  // Deck cleared → camera turns to the exit, hiss, door slides (ExitDoor),
+  // then either the next-deck card or — on the last deck — the win screen.
   useEffect(() => {
-    if (!allSolved || phase !== 'playing') return
+    if (!levelComplete || phase !== 'playing') return
     useGame.getState().setFocus('door')
     sfx.door()
-    const timer = setTimeout(() => useGame.getState().win(), WIN_DELAY_MS)
+    const timer = setTimeout(() => useGame.getState().finishLevel(), LEVEL_END_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [allSolved, phase])
+  }, [levelComplete, phase])
 
   return (
     <div className="app">
@@ -44,6 +45,7 @@ export default function App() {
       </Canvas>
       {phase === 'playing' && <Hud />}
       {phase === 'intro' && <IntroScreen />}
+      {phase === 'transition' && <TransitionScreen />}
       {phase === 'won' && <WinScreen />}
     </div>
   )

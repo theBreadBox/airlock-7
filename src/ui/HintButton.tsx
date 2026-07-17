@@ -1,23 +1,25 @@
 import { useState } from 'react'
 import { PUZZLES } from '../game/puzzles'
-import { useGame } from '../game/store'
+import { selectLevel, useGame } from '../game/store'
 import { PUZZLE_IDS } from '../game/types'
 import type { PuzzleId } from '../game/types'
 
-const zeroTiers = (): Record<PuzzleId, number> => ({ keypad: 0, fuse: 0, dials: 0, sequence: 0 })
+const zeroTiers = (): Record<PuzzleId, number> =>
+  Object.fromEntries(PUZZLE_IDS.map((id) => [id, 0])) as Record<PuzzleId, number>
 
 /**
- * Progressive hints for whichever puzzle is next unsolved (solve order is the
- * dependency order, so "first unsolved" is always the right thing to hint).
+ * Progressive hints for the current deck's next unsolved puzzle (in-level
+ * solve order is the dependency order, so "first unsolved" is always right).
  * Revealed tiers are remembered per puzzle and counted in the win stats.
  */
 export function HintButton() {
   const solved = useGame((s) => s.solved)
+  const level = useGame(selectLevel)
   const bumpHints = useGame((s) => s.bumpHints)
   const [open, setOpen] = useState(false)
   const [tiers, setTiers] = useState<Record<PuzzleId, number>>(zeroTiers)
 
-  const current = PUZZLE_IDS.find((id) => !solved[id])
+  const current = level.puzzles.find((id) => !solved[id])
   if (!current) return null
   const puzzle = PUZZLES[current]
   const revealed = tiers[current]

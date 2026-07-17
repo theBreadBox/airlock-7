@@ -7,8 +7,8 @@ export function WinScreen() {
   return (
     <div className="overlay">
       <div className="overlay-card">
-        <div className="overlay-kicker">PRESSURE EQUALIZED</div>
-        <h1 className="overlay-title overlay-title-win">AIRLOCK RELEASED</h1>
+        <div className="overlay-kicker">CLEAR OF THE SHIP</div>
+        <h1 className="overlay-title overlay-title-win">POD AWAY</h1>
         <div className="win-stats">
           <div>
             <span className="hud-label">TIME</span> {formatElapsed(wonAt - startedAt)}
